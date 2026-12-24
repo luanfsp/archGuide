@@ -1,0 +1,56 @@
+First - Install Da Vinci Resolve Free/Studio
+
+Install throught AUR
+yay davinci-resolve or yay davinci-resolve-studio
+
+yay -S qt5-declarative gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav
+
+OR
+
+Download from Blackmagic Design's website
+
+https://www.blackmagicdesign.com/br/products/davinciresolve
+
+Extract, go to the cd to the extracted folder:
+
+make executable chmod +x ./DaVinci_Resolve_Studio_xx.x.x_Linux.run
+
+run the installer sudo ./DaVinci_Resolve_Studio_19.1.3_Linux.run -i
+
+If Da Vinci Resolve didn't start follow the second.
+
+# Second - Copying libs
+
+Getting to know the error
+
+/opt/resolve/bin/resolve
+
+ERROR = /opt/resolve/bin/resolve: symbol lookup error: /usr/lib/libpango-1.0.so.0: undefined symbol: g_once_init_leave_pointer
+
+# Install libxcrypt in case missing libcrypt.so.1
+
+sudo pacman -Syy libxcrypt-compat
+
+
+# Testing libs direct from CLI
+
+LD_PRELOAD="/usr/lib/libgio-2.0.so /usr/lib/libgmodule-2.0.so /usr/lib/libglib-2.0.so" /opt/resolve/bin/resolve
+
+# Copying libs to /opt/resolve/libs
+
+sudo cp /usr/lib/libgio-2.0.so /opt/resolve/libs && sudo cp /usr/lib/libgmodule-2.0.so /opt/resolve/libs && sudo cp /usr/lib/libglib-2.0.so /opt/resolve/libs
+
+# Activating Da Vinci Resolve Studio
+
+cd /opt/resolve
+ 
+sudo perl -pi -e 's/\x03\x00\x89\x45\xFC\x83\x7D\xFC\x00\x74\x11\x48\x8B\x45\xC8\x8B/\x03\x00\x89\x45\xFC\x83\x7D\xFC\x00\xEB\x11\x48\x8B\x45\xC8\x8B/g' bin/resolve
+ 
+sudo perl -pi -e 's/\x74\x11\x48\x8B\x45\xC8\x8B\x55\xFC\x89\x50\x58\xB8\x00\x00\x00/\xEB\x11\x48\x8B\x45\xC8\x8B\x55\xFC\x89\x50\x58\xB8\x00\x00\x00/g' bin/resolve
+ 
+sudo echo -e "LICENSE blackmagic davinciresolvestudio 009599 permanent uncounted\nhostid=ANY issuer=AHH customer=AHH issued=03-Apr-2024\n akey=3148-9267-1853-4920-8173_ck=00 sig=\"00\"\n" > .license/blackmagic.lic
+
+
+References
+
+https://bbs.archlinux.org/viewtopic.php?id=295687
